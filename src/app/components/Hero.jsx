@@ -1,15 +1,19 @@
 'use client';
 
 import { Calendar, Clock, MapPin, Sparkles } from 'lucide-react';
+import Image from 'next/image';
 
 export default function Hero() {
   return (
     <section id="anasayfa" className="relative min-h-screen flex items-center justify-center pt-20 overflow-hidden">
       {/* ARKA PLAN FOTOĞRAFI & OVERLAY EFEKTİ */}
       <div className="absolute inset-0 z-0">
-        <img
+        <Image
           src="https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&q=80&w=1920"
           alt="Luxe Salon İç Mekan"
+          fill
+          sizes="100vw"
+          unoptimized
           className="w-full h-full object-cover object-center scale-105 animate-pulse-slow"
         />
         {/* Lüks Koyu Derecelendirme (Gradient Overlay) */}
@@ -43,7 +47,7 @@ export default function Hero() {
         {/* EYLEM BUTONLARI */}
         <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
           <a
-            href="#randevu"
+            href="#booking"
             className="w-full sm:w-auto px-8 py-4 rounded-full bg-orange-400 hover:bg-orange-300 text-black font-bold text-sm tracking-wider uppercase transition-all shadow-lg shadow-orange-500/20 flex items-center justify-center gap-3 group"
           >
             <Calendar className="w-5 h-5 group-hover:scale-110 transition-transform" />
@@ -51,7 +55,7 @@ export default function Hero() {
           </a>
 
           <a
-            href="#hizmetler"
+            href="#services"
             className="w-full sm:w-auto px-8 py-4 rounded-full border border-neutral-700 hover:border-orange-500/50 bg-neutral-900/50 backdrop-blur-sm text-neutral-200 hover:text-white font-medium text-sm tracking-wider uppercase transition-all flex items-center justify-center"
           >
             Hizmetlerimizi İnceleyin

@@ -7,11 +7,26 @@ import Appointment from '@/app/components/Appointment';
 export default function Home() {
   return (
     <main className="bg-black min-h-screen text-white">
+
       <Navbar />
-      <Hero />
-      <Services />
-      <ShopGallery />
-      <Appointment />
+
+      <div className="pt-20">
+        <Hero />
+      </div>
+
+      <section id="services" className="scroll-mt-24">
+        <Services />
+      </section>
+
+      <section id="gallery" className="scroll-mt-24">
+        <ShopGallery />
+      </section>
+
+      {/* Randevu Alma Bölümü */}
+      <section id="booking" className="scroll-mt-24">
+        <Appointment />
+      </section>
+
     </main>
   );
 }

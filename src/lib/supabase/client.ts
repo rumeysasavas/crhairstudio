@@ -1,8 +1,13 @@
-import { createBrowserClient } from '@supabase/ssr'
+import { createBrowserClient } from '@supabase/ssr';
+
+let client: ReturnType<typeof createBrowserClient> | undefined;
+
 export function createClient() {
-  // Create a supabase client on the browser with project's credentials
-  return createBrowserClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!
-  )
+  if (!client) {
+    client = createBrowserClient(
+      'https://zfoylfzwpygvayggekcu.supabase.co'!,
+     'sb_publishable_5uRx9tZMeT7G5XrAV4zCcw_-6D0SpaQ'
+    );
+  }
+  return client;
 }

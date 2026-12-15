@@ -1,390 +1,606 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { supabase } from '@/lib/supabase'; // Supabase bağlantısını dahil ediyoruz
-import { Calendar, Clock, Scissors, User, CheckCircle2, Phone, FileText } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { createClient } from '@/lib/supabase/client';
 
-export default function Appointment({ onAddAppointment }) {
-  const [step, setStep] = useState(1);
-  const [selectedService, setSelectedService] = useState(null);
-  const [selectedStylist, setSelectedStylist] = useState(null);
-  const [selectedDate, setSelectedDate] = useState('');
-  const [selectedTime, setSelectedTime] = useState(null);
-  
-  const [fullName, setFullName] = useState('');
-  const [phone, setPhone] = useState('');
-  const [note, setNote] = useState('');
-  const [bookedTimes, setBookedTimes] = useState([]);
-  const [loading, setLoading] = useState(false);
+import {
+  CalendarDays,
+  Clock,
+  User,
+  Scissors,
+  CheckCircle,
+} from 'lucide-react';
 
-  const services = [
-    { id: 1, name: 'Saç Kesimi & Şekillendirme', price: '750 ₺', duration: '45 dk', category: 'Saç' },
-    { id: 2, name: 'Özel Gelin / Nişan Saçı', price: '2500 ₺', duration: '90 dk', category: 'Saç' },
-    { id: 3, name: 'Ombre / Sombre & Renklendirme', price: '3000 ₺', duration: '180 dk', category: 'Saç' },
-    { id: 4, name: 'Protez Tırnak & Kalıcı Oje', price: '900 ₺', duration: '60 dk', category: 'Nail' },
-    { id: 5, name: 'Profesyonel Makyaj', price: '1200 ₺', duration: '60 dk', category: 'Makyaj' },
-    { id: 6, name: 'Cilt Bakımı & Yenileme', price: '1500 ₺', duration: '75 dk', category: 'Bakım' },
-  ];
+function formatTime(minutes) {
+  const hours = Math.floor(minutes / 60);
+  const mins = minutes % 60;
 
-  const stylists = [
-    { id: 1, name: 'Rümeysa Savaş', role: 'Baş Stilist & Kurucu', image: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400&auto=format&fit=crop&q=80' },
-    { id: 2, name: 'Tuğçe Demir', role: 'Saç & Renklendirme Uzmanı', image: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=400&auto=format&fit=crop&q=80' },
-    { id: 3, name: 'Elif Yılmaz', role: 'Nail Art & Makyaj Uzmanı', image: 'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=400&auto=format&fit=crop&q=80' }
-  ];
+  return `${String(hours).padStart(2, '0')}:${String(mins).padStart(2, '0')}`;
+}
 
-  const timeSlots = [
-    '09:00', '10:30', '12:00', '13:30', '15:00', '16:30', '18:00', '19:30'
-  ];
+function getToday() {
+  return new Intl.DateTimeFormat('sv-SE', {
+    timeZone: 'Europe/Istanbul',
+  }).format(new Date());
+}
 
-  // Seçilen tarihe göre dolu saatleri Supabase'den çekme
+export default function Appointment() {
+  const router = useRouter();
+
+  const [supabase] = useState(() => createClient());
+
+  const [services, setServices] = useState([]);
+  const [staff, setStaff] = useState([]);
+
+  const [serviceId, setServiceId] = useState('');
+  const [staffId, setStaffId] = useState('');
+  const [date, setDate] = useState('');
+  const [time, setTime] = useState('');
+  const [notes, setNotes] = useState('');
+
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+  const [warning, setWarning] = useState('');
+  const [success, setSuccess] = useState(false);
+
+  // Hizmetleri ve personelleri getir
+
   useEffect(() => {
-    async function fetchBookedTimes() {
-      if (!selectedDate) return;
+    async function fetchData() {
       try {
-        const { data, error } = await supabase
-          .from('appointments')
-          .select('time')
-          .eq('date', selectedDate);
+        const [servicesResult, staffResult] =
+          await Promise.all([
+            supabase
+              .from('services')
+              .select('id, name, category, price, duration_minutes')
+              .order('name'),
 
-        if (error) throw error;
-        setBookedTimes(data ? data.map(item => item.time) : []);
+            supabase
+              .from('staff')
+              .select('id, full_name, specialty')
+              .eq('is_active', true)
+              .order('full_name'),
+          ]);
+
+        if (servicesResult.error) {
+          throw servicesResult.error;
+        }
+
+        if (staffResult.error) {
+          throw staffResult.error;
+        }
+
+        setServices(servicesResult.data || []);
+        setStaff(staffResult.data || []);
+
       } catch (err) {
-        console.error('Randevular çekilirken hata oluştu:', err.message);
+        console.error(err);
+
+        setError(
+          'Hizmetler veya personeller yüklenemedi.'
+        );
+
+      } finally {
+        setLoading(false);
       }
     }
-    fetchBookedTimes();
-  }, [selectedDate]);
 
-  // Randevuyu Supabase'e kaydetme
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (!selectedService || !selectedStylist || !selectedDate || !selectedTime || !fullName || !phone) {
-      alert('Lütfen tüm zorunlu alanları doldurun.');
+    fetchData();
+  }, [supabase]);
+
+  // Seçilen hizmet
+
+  const selectedService = services.find(
+    (item) => item.id === serviceId
+  );
+
+  // Saat seçeneklerini oluştur
+
+  const timeSlots = [];
+
+  const openingTime = 9 * 60;
+  const closingTime = 20 * 60;
+
+  const duration = Number(
+    selectedService?.duration_minutes || 0
+  );
+
+  if (duration > 0) {
+    for (
+      let minute = openingTime;
+      minute + duration <= closingTime;
+      minute += 30
+    ) {
+      timeSlots.push(formatTime(minute));
+    }
+  }
+
+  // Geçmiş saatleri filtrele
+
+  const currentTime = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Europe/Istanbul',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).format(new Date());
+
+  const availableTimes = timeSlots.filter(
+    (slot) => date !== getToday() || slot > currentTime
+  );
+
+  // Randevu oluştur
+
+async function handleSubmit(e) {
+  e.preventDefault();
+
+  if (saving) return;
+
+  setError('');
+  setWarning('');
+  setSuccess(false);
+
+  // Zorunlu alan kontrolü
+  if (!serviceId || !staffId || !date || !time) {
+    setError('Lütfen tüm zorunlu alanları doldurun.');
+    return;
+  }
+
+  // Tarih ve saat kontrolü
+  if (
+    date < getToday() ||
+    !availableTimes.includes(time)
+  ) {
+    setError('Lütfen geçerli bir tarih ve saat seçin.');
+    return;
+  }
+
+  setSaving(true);
+
+  try {
+    // Kullanıcı bilgilerini getir
+    const {
+      data: { user },
+      error: authError,
+    } = await supabase.auth.getUser();
+
+    // Giriş kontrolü
+    if (!user) {
+      router.push('/login');
       return;
     }
 
-    setLoading(true);
-
-    const newAppointment = {
-      service: selectedService.name,
-      stylist: selectedStylist.name,
-      date: selectedDate,
-      time: selectedTime,
-      fullName,
-      phone,
-      note: note || ''
-    };
-
-    try {
-      const { data, error } = await supabase
-        .from('appointments')
-        .insert([newAppointment])
-        .select();
-
-      if (error) throw error;
-
-      // Başarılı olursa ana bileşene de bildir (profil çekmecesinde anında görünsün diye)
-      if (data && data[0]) {
-        onAddAppointment?.(data[0]);
-      }
-
-      setLoading(false);
-      setStep(5); // Başarı adımına geçiş
-    } catch (err) {
-      console.error('Randevu kaydedilemedi:', err.message);
-      alert('Randevu oluşturulurken bir hata oluştu. Lütfen tekrar deneyin.');
-      setLoading(false);
+    if (authError) {
+      throw authError;
     }
-  };
+
+    // Bitiş saatini hesapla
+    const [hours, minutes] = time
+      .split(':')
+      .map(Number);
+
+    const startMinutes = hours * 60 + minutes;
+
+    const endTime = formatTime(
+      startMinutes + duration
+    );
+
+    // Randevuyu Supabase'e kaydet
+    const {
+      data: newAppointment,
+      error: insertError,
+    } = await supabase
+      .from('appointments')
+      .insert({
+        user_id: user.id,
+        service_id: serviceId,
+        staff_id: staffId,
+        appointment_date: date,
+        start_time: time,
+        end_time: endTime,
+        status: 'pending',
+        notes: notes.trim() || null,
+      })
+      .select('id')
+      .single();
+
+    if (insertError) {
+      throw insertError;
+    }
+
+    // E-posta bildirimi gönder
+try {
+  const response = await fetch('/api/send-email', {
+    method: 'POST',
+
+    headers: {
+      'Content-Type': 'application/json',
+    },
+
+    body: JSON.stringify({
+      appointmentId: newAppointment.id,
+    }),
+  });
+
+  const result = await response.json();
+
+  if (!response.ok) {
+    setWarning(
+      'Randevunuz oluşturuldu ancak e-posta bildirimi gönderilemedi.'
+    );
+
+  } else if (
+    !result.customerSent &&
+    !result.salonSent
+  ) {
+    setWarning(
+      'Randevunuz kaydedildi ancak e-posta bildirimleri gönderilemedi.'
+    );
+
+  } else if (!result.customerSent) {
+    setWarning(
+      'Randevunuz salona iletildi ancak müşteri e-postası gönderilemedi.'
+    );
+
+  } else if (!result.salonSent) {
+    setWarning(
+      'Müşteri e-postası gönderildi ancak salon bildirimi gönderilemedi.'
+    );
+
+  } else {
+    setWarning('');
+  }
+
+} catch {
+  setWarning(
+    'Randevunuz oluşturuldu ancak e-posta bildirimi gönderilemedi.'
+  );
+}
+   
+// Başarılı kayıt
+    setSuccess(true);
+
+    // Formu temizle
+    setServiceId('');
+    setStaffId('');
+    setDate('');
+    setTime('');
+    setNotes('');
+
+  } catch (err) {
+    console.error('Randevu hatası:', err);
+
+    if (err.code === '23P01') {
+      setError(
+        'Seçtiğiniz saat dolu. Lütfen başka bir saat seçin.'
+      );
+    } else {
+      setError(
+        err.message || 'Randevu oluşturulamadı.'
+      );
+    }
+
+  } finally {
+    setSaving(false);
+  }
+}
+
+  const inputClass =
+    'w-full bg-neutral-900 border border-neutral-700 rounded-xl px-4 py-3 text-white outline-none focus:border-amber-500 transition-colors';
 
   return (
-    <section id="randevu" className="py-24 bg-neutral-950 text-white relative">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        <div className="text-center space-y-3 mb-12">
-          <span className="text-amber-500 font-semibold tracking-widest uppercase text-xs">C & R STUDIO</span>
-          <h2 className="text-3xl sm:text-4xl font-serif font-bold">Online Randevu Oluştur</h2>
-          <p className="text-neutral-400 text-xs sm:text-sm">Hayatınızı güzelleştirecek dokunuş için adım adım ilerleyin.</p>
+    <section className="bg-black text-white px-5 py-20">
+
+      <div className="max-w-4xl mx-auto">
+
+        {/* Başlık */}
+
+        <div className="text-center mb-12">
+
+          <CalendarDays className="w-12 h-12 text-amber-500 mx-auto mb-5" />
+
+          <h2 className="text-3xl md:text-4xl font-serif font-bold mb-4">
+            Randevu Al
+          </h2>
+
+          <p className="text-neutral-400 text-sm">
+            C &amp; R Studio ile tarzınızı yeniden keşfedin.
+          </p>
+
         </div>
 
-        {/* Adım Göstergesi */}
-        {step < 5 && (
-          <div className="flex justify-between items-center mb-10 max-w-md mx-auto px-4 text-xs font-semibold uppercase tracking-wider text-neutral-400">
-            <span className={step >= 1 ? 'text-amber-500' : ''}>1. Hizmet</span>
-            <span>/</span>
-            <span className={step >= 2 ? 'text-amber-500' : ''}>2. Uzman</span>
-            <span>/</span>
-            <span className={step >= 3 ? 'text-amber-500' : ''}>3. Tarih</span>
-            <span>/</span>
-            <span className={step >= 4 ? 'text-amber-500' : ''}>4. Bilgiler</span>
-          </div>
+        {/* Yüklenme */}
+
+        {loading ? (
+
+          <p className="text-center text-neutral-400">
+            Hizmetler yükleniyor...
+          </p>
+
+        ) : (
+
+          <form
+            onSubmit={handleSubmit}
+            className="bg-neutral-950 border border-neutral-800 rounded-3xl p-6 md:p-10 space-y-6"
+          >
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+              {/* Hizmet seçimi */}
+
+              <div className="space-y-2">
+
+                <label className="flex items-center gap-2 text-sm font-semibold">
+
+                  <Scissors className="w-4 h-4 text-amber-500" />
+
+                  Hizmet Seçiniz
+
+                </label>
+
+                <select
+                  required
+                  value={serviceId}
+                  onChange={(e) => {
+                    setServiceId(e.target.value);
+                    setTime('');
+                  }}
+                  className={inputClass}
+                >
+
+                  <option value="">
+                    Hizmet seçiniz
+                  </option>
+
+                  {services.map((service) => (
+
+                    <option
+                      key={service.id}
+                      value={service.id}
+                    >
+                      {service.name} - {service.price} ₺
+                    </option>
+
+                  ))}
+
+                </select>
+
+              </div>
+
+              {/* Personel seçimi */}
+
+              <div className="space-y-2">
+
+                <label className="flex items-center gap-2 text-sm font-semibold">
+
+                  <User className="w-4 h-4 text-amber-500" />
+
+                  Uzman Seçiniz
+
+                </label>
+
+                <select
+                  required
+                  value={staffId}
+                  onChange={(e) => {
+                    setStaffId(e.target.value);
+                    setTime('');
+                  }}
+                  className={inputClass}
+                >
+
+                  <option value="">
+                    Uzman seçiniz
+                  </option>
+
+                  {staff.map((person) => (
+
+                    <option
+                      key={person.id}
+                      value={person.id}
+                    >
+
+                      {person.full_name}
+
+                      {person.specialty
+                        ? ` - ${person.specialty}`
+                        : ''}
+
+                    </option>
+
+                  ))}
+
+                </select>
+
+              </div>
+
+              {/* Tarih seçimi */}
+
+              <div className="space-y-2">
+
+                <label className="flex items-center gap-2 text-sm font-semibold">
+
+                  <CalendarDays className="w-4 h-4 text-amber-500" />
+
+                  Randevu Tarihi
+
+                </label>
+
+                <input
+                  type="date"
+                  required
+                  min={getToday()}
+                  value={date}
+                  onChange={(e) => {
+                    setDate(e.target.value);
+                    setTime('');
+                  }}
+                  className={inputClass}
+                />
+
+              </div>
+
+              {/* Saat seçimi */}
+
+              <div className="space-y-2">
+
+                <label className="flex items-center gap-2 text-sm font-semibold">
+
+                  <Clock className="w-4 h-4 text-amber-500" />
+
+                  Randevu Saati
+
+                </label>
+
+                <select
+                  required
+                  value={time}
+                  disabled={!serviceId || !date}
+                  onChange={(e) => setTime(e.target.value)}
+                  className={`${inputClass} disabled:opacity-50`}
+                >
+
+                  <option value="">
+                    Saat seçiniz
+                  </option>
+
+                  {availableTimes.map((slot) => (
+
+                    <option key={slot} value={slot}>
+                      {slot}
+                    </option>
+
+                  ))}
+
+                </select>
+
+              </div>
+
+            </div>
+
+            {/* Randevu notu */}
+
+            <div className="space-y-2">
+
+              <label className="text-sm font-semibold">
+                Randevu Notu (İsteğe Bağlı)
+              </label>
+
+              <textarea
+                rows={4}
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+                placeholder="Eklemek istediğiniz notlar..."
+                className={inputClass}
+              />
+
+            </div>
+
+            {/* Hizmet özeti */}
+
+            {selectedService && (
+
+              <div className="bg-amber-500/5 border border-amber-500/30 rounded-2xl p-5">
+
+                <h3 className="text-amber-500 font-bold mb-4">
+                  Randevu Özeti
+                </h3>
+
+                <div className="flex justify-between mb-3">
+
+                  <span className="text-neutral-400">
+                    Hizmet
+                  </span>
+
+                  <span>
+                    {selectedService.name}
+                  </span>
+
+                </div>
+
+                <div className="flex justify-between mb-3">
+
+                  <span className="text-neutral-400">
+                    Süre
+                  </span>
+
+                  <span>
+                    {selectedService.duration_minutes} Dakika
+                  </span>
+
+                </div>
+
+                <div className="flex justify-between border-t border-neutral-800 pt-4">
+
+                  <span className="font-semibold">
+                    Toplam Tutar
+                  </span>
+
+                  <span className="text-xl font-bold text-amber-500">
+                    {selectedService.price} ₺
+                  </span>
+
+                </div>
+
+              </div>
+
+            )}
+
+            {/* Hata mesajı */}
+
+            {error && (
+
+              <div
+                role="alert"
+                className="bg-red-500/10 border border-red-500/30 text-red-400 rounded-xl p-4 text-sm"
+              >
+                {error}
+              </div>
+
+            )}
+
+            {warning && (
+              <div
+              role="status"className="bg-amber-500/10 border border-amber-500/30 text-amber-400 rounded-xl p-4 text-sm">
+              {warning}
+              </div>
+            )}
+
+            {/* Başarılı mesajı */}
+
+            {success && (
+
+              <div className="bg-green-500/10 border border-green-500/30 text-green-400 rounded-xl p-4 flex items-center gap-3">
+
+                <CheckCircle className="w-5 h-5" />
+
+                Randevu talebiniz başarıyla oluşturuldu.
+
+              </div>
+
+            )}
+
+            {/* Randevu oluşturma butonu */}
+
+            <button
+              type="submit"
+              disabled={saving}
+              className="w-full bg-amber-500 hover:bg-amber-400 text-black font-bold py-4 rounded-xl transition-all cursor-pointer disabled:opacity-50"
+            >
+
+              {saving
+                ? 'Randevu Oluşturuluyor...'
+                : 'Randevu Oluştur'}
+
+            </button>
+
+          </form>
+
         )}
 
-        <div className="bg-neutral-900 border border-neutral-800 rounded-3xl p-6 sm:p-10 shadow-2xl">
-          
-          {/* ADIM 1: HİZMET SEÇİMİ */}
-          {step === 1 && (
-            <div className="space-y-6">
-              <h3 className="text-sm font-semibold uppercase tracking-wider text-amber-500 flex items-center gap-2">
-                <Scissors className="w-4 h-4" /> Hizmet Seçin
-              </h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {services.map((srv) => (
-                  <div
-                    key={srv.id}
-                    onClick={() => setSelectedService(srv)}
-                    className={`p-5 rounded-2xl border transition-all cursor-pointer flex justify-between items-center ${
-                      selectedService?.id === srv.id
-                        ? 'bg-amber-500/10 border-amber-500 text-white'
-                        : 'bg-black/40 border-neutral-800 text-neutral-300 hover:border-neutral-700'
-                    }`}
-                  >
-                    <div>
-                      <p className="font-bold text-sm text-white">{srv.name}</p>
-                      <p className="text-xs text-neutral-400 mt-1">{srv.duration} • <span className="text-amber-400 font-semibold">{srv.price}</span></p>
-                    </div>
-                    {selectedService?.id === srv.id && <CheckCircle2 className="w-5 h-5 text-amber-500" />}
-                  </div>
-                ))}
-              </div>
-
-              <div className="flex justify-end pt-4">
-                <button
-                  type="button"
-                  disabled={!selectedService}
-                  onClick={() => setStep(2)}
-                  className={`px-8 py-3.5 rounded-xl font-bold text-xs uppercase tracking-wider transition-all ${
-                    selectedService ? 'bg-amber-500 text-black hover:bg-amber-400 cursor-pointer shadow-lg shadow-amber-500/20' : 'bg-neutral-800 text-neutral-500 cursor-not-allowed'
-                  }`}
-                >
-                  İleri
-                </button>
-              </div>
-            </div>
-          )}
-
-          {/* ADIM 2: UZMAN SEÇİMİ */}
-          {step === 2 && (
-            <div className="space-y-6">
-              <h3 className="text-sm font-semibold uppercase tracking-wider text-amber-500 flex items-center gap-2">
-                <User className="w-4 h-4" /> Uzman Seçin
-              </h3>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                {stylists.map((st) => (
-                  <div
-                    key={st.id}
-                    onClick={() => setSelectedStylist(st)}
-                    className={`p-4 rounded-2xl border text-center transition-all cursor-pointer space-y-3 ${
-                      selectedStylist?.id === st.id
-                        ? 'bg-amber-500/10 border-amber-500 text-white'
-                        : 'bg-black/40 border-neutral-800 text-neutral-300 hover:border-neutral-700'
-                    }`}
-                  >
-                    <img src={st.image} alt={st.name} className="w-20 h-20 rounded-full mx-auto object-cover border border-neutral-700" />
-                    <div>
-                      <p className="font-bold text-sm text-white">{st.name}</p>
-                      <p className="text-[11px] text-neutral-400 mt-0.5">{st.role}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              <div className="flex justify-between pt-4">
-                <button
-                  type="button"
-                  onClick={() => setStep(1)}
-                  className="px-6 py-3.5 rounded-xl bg-neutral-800 text-neutral-300 font-bold text-xs uppercase tracking-wider hover:bg-neutral-700 cursor-pointer"
-                >
-                  Geri
-                </button>
-                <button
-                  type="button"
-                  disabled={!selectedStylist}
-                  onClick={() => setStep(3)}
-                  className={`px-8 py-3.5 rounded-xl font-bold text-xs uppercase tracking-wider transition-all ${
-                    selectedStylist ? 'bg-amber-500 text-black hover:bg-amber-400 cursor-pointer shadow-lg shadow-amber-500/20' : 'bg-neutral-800 text-neutral-500 cursor-not-allowed'
-                  }`}
-                >
-                  İleri
-                </button>
-              </div>
-            </div>
-          )}
-
-          {/* ADIM 3: TARİH VE SAAT SEÇİMİ */}
-          {step === 3 && (
-            <div className="space-y-6">
-              <h3 className="text-sm font-semibold uppercase tracking-wider text-amber-500 flex items-center gap-2">
-                <Calendar className="w-4 h-4" /> Tarih ve Saat Seçin
-              </h3>
-
-              <div className="space-y-4">
-                <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-2">Randevu Tarihi</label>
-                  <input
-                    type="date"
-                    min={new Date().toISOString().split('T')[0]}
-                    value={selectedDate}
-                    onChange={(e) => {
-                      setSelectedDate(e.target.value);
-                      setSelectedTime(null);
-                    }}
-                    className="w-full px-4 py-3 rounded-xl bg-black/60 border border-neutral-800 text-white focus:outline-none focus:border-amber-500 text-sm"
-                  />
-                </div>
-
-                {selectedDate && (
-                  <div>
-                    <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-2">Uygun Saatler</label>
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                      {timeSlots.map((time) => {
-                        const isBooked = bookedTimes.includes(time);
-                        return (
-                          <button
-                            key={time}
-                            type="button"
-                            disabled={isBooked}
-                            onClick={() => setSelectedTime(time)}
-                            className={`py-3 rounded-xl font-bold text-xs transition-all border ${
-                              isBooked
-                                ? 'bg-neutral-900 border-neutral-800 text-neutral-600 line-through cursor-not-allowed'
-                                : selectedTime === time
-                                ? 'bg-amber-500 border-amber-500 text-black shadow-lg shadow-amber-500/20'
-                                : 'bg-black/40 border-neutral-800 text-neutral-300 hover:border-amber-500/50 cursor-pointer'
-                            }`}
-                          >
-                            {time} {isBooked && '(Dolu)'}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              <div className="flex justify-between pt-4">
-                <button
-                  type="button"
-                  onClick={() => setStep(2)}
-                  className="px-6 py-3.5 rounded-xl bg-neutral-800 text-neutral-300 font-bold text-xs uppercase tracking-wider hover:bg-neutral-700 cursor-pointer"
-                >
-                  Geri
-                </button>
-                <button
-                  type="button"
-                  disabled={!selectedDate || !selectedTime}
-                  onClick={() => setStep(4)}
-                  className={`px-8 py-3.5 rounded-xl font-bold text-xs uppercase tracking-wider transition-all ${
-                    selectedDate && selectedTime ? 'bg-amber-500 text-black hover:bg-amber-400 cursor-pointer shadow-lg shadow-amber-500/20' : 'bg-neutral-800 text-neutral-500 cursor-not-allowed'
-                  }`}
-                >
-                  İleri
-                </button>
-              </div>
-            </div>
-          )}
-
-          {/* ADIM 4: KULLANICI BİLGİLERİ VE ONAY */}
-          {step === 4 && (
-            <form onSubmit={handleSubmit} className="space-y-6">
-              <h3 className="text-sm font-semibold uppercase tracking-wider text-amber-500 flex items-center gap-2">
-                <FileText className="w-4 h-4" /> İletişim Bilgileriniz
-              </h3>
-
-              <div className="space-y-4">
-                <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-2">Ad Soyad</label>
-                  <input
-                    type="text"
-                    required
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
-                    placeholder="Rümeysa Savaş"
-                    className="w-full px-4 py-3 rounded-xl bg-black/60 border border-neutral-800 text-white placeholder-neutral-600 focus:outline-none focus:border-amber-500 text-sm"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-2">Telefon Numarası</label>
-                  <input
-                    type="tel"
-                    required
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    placeholder="0551 056 13 12"
-                    className="w-full px-4 py-3 rounded-xl bg-black/60 border border-neutral-800 text-white placeholder-neutral-600 focus:outline-none focus:border-amber-500 text-sm"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-2">Özel Not (Opsiyonel)</label>
-                  <textarea
-                    rows="2"
-                    value={note}
-                    onChange={(e) => setNote(e.target.value)}
-                    placeholder="Eklemek istediğiniz özel bir istek..."
-                    className="w-full px-4 py-3 rounded-xl bg-black/60 border border-neutral-800 text-white placeholder-neutral-600 focus:outline-none focus:border-amber-500 text-sm resize-none"
-                  ></textarea>
-                </div>
-              </div>
-
-              <div className="bg-black/40 border border-neutral-800 rounded-2xl p-4 space-y-2 text-xs">
-                <p className="text-amber-500 font-bold border-b border-neutral-800 pb-1">Randevu Özeti</p>
-                <p className="text-neutral-300"><strong>Hizmet:</strong> {selectedService?.name}</p>
-                <p className="text-neutral-300"><strong>Uzman:</strong> {selectedStylist?.name}</p>
-                <p className="text-neutral-300"><strong>Tarih & Saat:</strong> {selectedDate} - {selectedTime}</p>
-              </div>
-
-              <div className="flex justify-between pt-4">
-                <button
-                  type="button"
-                  onClick={() => setStep(3)}
-                  className="px-6 py-3.5 rounded-xl bg-neutral-800 text-neutral-300 font-bold text-xs uppercase tracking-wider hover:bg-neutral-700 cursor-pointer"
-                >
-                  Geri
-                </button>
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="px-8 py-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs uppercase tracking-wider transition-all cursor-pointer shadow-lg shadow-amber-500/20"
-                >
-                  {loading ? 'Kaydediliyor...' : 'Randevuyu Onayla'}
-                </button>
-              </div>
-            </form>
-          )}
-
-          {/* ADIM 5: BAŞARILI ONAY EKRANI */}
-          {step === 5 && (
-            <div className="text-center space-y-6 py-8">
-              <div className="w-16 h-16 bg-amber-500/10 border border-amber-500/30 rounded-full flex items-center justify-center mx-auto text-amber-500">
-                <CheckCircle2 className="w-8 h-8" />
-              </div>
-              <div className="space-y-2">
-                <h3 className="text-2xl font-serif font-bold text-white">Randevunuz Başarıyla Oluşturuldu!</h3>
-                <p className="text-xs text-neutral-400 max-w-sm mx-auto">
-                  Supabase veritabanına kaydedilmiştir. Profilinize giderek randevularınızı görüntüleyebilir veya iptal edebilirsiniz.
-                </p>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setStep(1);
-                  setSelectedService(null);
-                  setSelectedStylist(null);
-                  setSelectedDate('');
-                  setSelectedTime(null);
-                }}
-                className="px-8 py-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs uppercase tracking-wider transition-all cursor-pointer shadow-lg shadow-amber-500/20"
-              >
-                Yeni Randevu Al
-              </button>
-            </div>
-          )}
-
-        </div>
       </div>
+
     </section>
   );
 }

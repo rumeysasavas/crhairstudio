@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { Sparkles, Scissors, Sparkle, CheckCircle2 } from 'lucide-react';
 
 const SERVICES_DATA = [
@@ -37,16 +38,16 @@ const SERVICES_DATA = [
 
 export default function Services() {
   return (
-    <section id="hizmetler" className="py-24 bg-black text-white relative overflow-hidden">
+    <section id="services" className="py-24 bg-black text-white relative overflow-hidden scroll-mt-24">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        
+
         <div className="text-center max-w-2xl mx-auto mb-16">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-semibold tracking-widest uppercase mb-4">
             <Sparkle className="w-3.5 h-3.5" />
             <span>Özel Hizmetlerimiz</span>
           </div>
           <h2 className="text-3xl sm:text-5xl font-serif font-bold text-white tracking-tight">
-            Güzellik & Bakım <span className="text-amber-500">Kataloğumuz</span>
+            Güzellik &amp; Bakım <span className="text-amber-500">Kataloğumuz</span>
           </h2>
         </div>
 
@@ -87,12 +88,12 @@ export default function Services() {
                 </div>
 
                 <div className="mt-8 pt-6 border-t border-neutral-800/80">
-                  <a
-                    href="#randevu"
+                  <Link
+                    href="/#booking"
                     className="w-full py-3 rounded-xl bg-neutral-800 hover:bg-amber-500 hover:text-black text-amber-400 font-bold text-xs uppercase tracking-wider transition-all duration-300 flex items-center justify-center gap-2"
                   >
                     <CheckCircle2 className="w-4 h-4" /> Randevu Al
-                  </a>
+                  </Link>
                 </div>
               </div>
             );
