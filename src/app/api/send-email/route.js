@@ -1,5 +1,5 @@
 import { createClient } from '@/lib/supabase/server';
-import { sendMail } from '@/lib/mail';
+import { sendMail } from '@/lib/supabase/mail';
 
 export const runtime = 'nodejs';
 
