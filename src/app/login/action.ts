@@ -30,10 +30,14 @@ export async function signup(formData: FormData) {
     password: formData.get('password') as string,
   }
 
-  const { error } = await supabase.auth.signUp(data)
+  const { data: authData, error } = await supabase.auth.signUp(data)
 
   if (error) {
     redirect(`/login?error=${encodeURIComponent(error.message)}`)
+  }
+
+  if (!authData.session) {
+    redirect('/login?message=confirm-email')
   }
 
   revalidatePath('/', 'layout')

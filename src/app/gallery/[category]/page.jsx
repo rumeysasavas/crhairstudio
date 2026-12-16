@@ -40,169 +40,72 @@ export default function GalleryDetail() {
   const IconComponent = currentInfo.icon;
 
   function getDefaultItems(type) {
+    const img = (folder, file) => encodeURI(`/services/${folder}/${file}`);
+
     if (type === 'hair') {
-      return [
-        {
-          id: 1,
-          title: 'Lüks Kahve & Karamel Ombre',
-          subtitle: 'Koyu tabandan sıcak karamel tonlarına kusursuz geçiş uygulaması.',
-          image: 'https://images.unsplash.com/photo-1562322140-8baeececf3df?w=800&auto=format&fit=crop&q=80',
-          badge: 'Karamel Ombre'
-        },
-        {
-          id: 2,
-          title: 'Işıltılı Doğal Sarı Tonları',
-          subtitle: 'Saç doğal yapısı korunarak uygulanan parlak röfle ve balyaj seansı.',
-          image: 'https://images.unsplash.com/photo-1519699047748-de8e457a634e?w=800&auto=format&fit=crop&q=80',
-          badge: 'Işıltılı Sarı'
-        },
-        {
-          id: 3,
-          title: 'Modern Perde Kakül & Katlı Kesim',
-          subtitle: 'Yüz hatlarını ön plana çıkaran hacimli ve dolgun fön tasarımı.',
-          image: 'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=800&auto=format&fit=crop&q=80',
-          badge: 'Katlı Kesim'
-        },
-        {
-          id: 4,
-          title: 'Profesyonel Renk Kataloğu & Danışmanlık',
-          subtitle: 'Ten renginize ve tarzınıza en uygun boya tonunun seçilmesi.',
-          image: 'https://images.unsplash.com/photo-1584297091959-40f0ef3a0928?w=800&auto=format&fit=crop&q=80',
-          badge: 'Renk Kataloğu'
-        },
-        {
-          id: 5,
-          title: 'Özel Oksidan & Boya Hazırlığı',
-          subtitle: 'Saç sağlığını koruyan profesyonel formüllü karışım seansı.',
-          image: 'https://images.unsplash.com/photo-1527799820374-dcf8d9d4a388?w=800&auto=format&fit=crop&q=80',
-          badge: 'Boya Hazırlığı'
-        },
-        {
-          id: 6,
-          title: 'Folyo & Set Ekipman Çalışması',
-          subtitle: 'Özenle ayrılmış tutamlar üzerinde titiz boya uygulama hazırlığı.',
-          image: 'https://images.unsplash.com/photo-1560869713-7d0a29430803?w=800&auto=format&fit=crop&q=80',
-          badge: 'Folyo Teknikleri'
-        }
+      const files = [
+        'WhatsApp Image 2026-11-11 at 13.04.38.jpeg',
+        'WhatsApp Image 2026-11-11 at 13.04.39.jpeg',
+        'WhatsApp Image 2026-11-11 at 13.04.39 (1).jpeg',
+        'WhatsApp Image 2026-11-11 at 13.04.39 (2).jpeg',
+        'WhatsApp Image 2026-11-11 at 13.04.39 (3).jpeg',
+        'WhatsApp Image 2026-11-11 at 13.04.39 (4).jpeg',
+        'WhatsApp Image 2026-11-11 at 13.12.08.jpeg',
+        'WhatsApp Image 2026-11-11 at 13.12.08 (1).jpeg',
+        'WhatsApp Image 2026-11-11 at 13.12.09.jpeg',
+        'WhatsApp Image 2026-11-11 at 13.12.09 (1).jpeg',
+        'WhatsApp Image 2026-11-11 at 13.12.09 (2).jpeg',
+        'WhatsApp Image 2026-11-11 at 13.12.09 (3).jpeg',
+        'WhatsApp Image 2026-11-11 at 13.12.09 (4).jpeg',
       ];
+      return files.map((file, index) => ({
+        id: index + 1,
+        title: `Saç Tasarım & Uygulama ${index + 1}`,
+        subtitle: 'C & R Studio saç bakım, renklendirme ve kesim çalışması.',
+        image: img('sac.jpg', file),
+        badge: 'Saç Stüdyosu',
+      }));
     } else if (type === 'nail') {
-      return [
-        {
-          id: 1,
-          title: 'Soft Ombre French Protez Tırnak',
-          subtitle: 'Zarif ve zamansız geçişli doğal tonlarda badem tırnak tasarımı.',
-          image: 'https://images.unsplash.com/photo-1604654894610-df63bc536371?w=800&auto=format&fit=crop&q=80',
-          badge: 'Ombre French'
-        },
-        {
-          id: 2,
-          title: 'Yeşil Mermer Desen & Altın Detaylar',
-          subtitle: 'Doğal taş dokulu özel tasarım kalıcı oje uygulaması.',
-          image: 'https://images.unsplash.com/photo-1632345031435-8777f6c9be8c?w=800&auto=format&fit=crop&q=80',
-          badge: 'Mermer Nail Art'
-        },
-        {
-          id: 3,
-          title: 'Lüks Bordo Ballerina Protez Tırnak',
-          subtitle: 'Derin bordo tonlarında pürüzsüz ve parlak yüzey bitişi.',
-          image: 'https://images.unsplash.com/photo-1519014816548-bf5fe059798b?w=800&auto=format&fit=crop&q=80',
-          badge: 'Klasik Şıklık'
-        },
-        {
-          id: 4,
-          title: 'Nude Badem Protez & İpek Manikür',
-          subtitle: 'Temiz ve doğal görünüm sevenler için özel pudra tonları.',
-          image: 'https://images.unsplash.com/photo-1599940824399-b87987ceb72a?w=800&auto=format&fit=crop&q=80',
-          badge: 'Nude Serisi'
-        },
-        {
-          id: 5,
-          title: 'Profesyonel Oje Paleti & Danışmanlık',
-          subtitle: 'Geniş renk skalası arasından teninize uygun ton seçimi.',
-          image: 'https://images.unsplash.com/photo-1610992015732-2449b76344bc?w=800&auto=format&fit=crop&q=80',
-          badge: 'Renk Seçimi'
-        },
-        {
-          id: 6,
-          title: 'Medikal Manikür & Tırnak Eti Bakımı',
-          subtitle: 'Tırnak yatağını temizleyen ve güçlendiren hassas bakım seansı.',
-          image: 'https://images.unsplash.com/photo-1607779097040-26e80aa78e66?w=800&auto=format&fit=crop&q=80',
-          badge: 'Tırnak Bakımı'
-        },
-        {
-          id: 7,
-          title: 'Kütikül Yağı Nem Terapisi',
-          subtitle: 'İçeriğindeki doğal yağlar ile kütikülleri derinlemesine besleyen seans.',
-          image: 'https://images.unsplash.com/photo-1629851605335-5231c4b953d5?w=800&auto=format&fit=crop&q=80',
-          badge: 'Nem Terapisi'
-        },
-        {
-          id: 8,
-          title: 'Lüks Spa Pedikür & French Kalıcı Oje',
-          subtitle: 'Ayak sağlığı bakımı, arındırıcı peeling ve estetik French bitişi.',
-          image: 'https://images.unsplash.com/photo-1519014816548-bf5fe059798b?w=800&auto=format&fit=crop&q=80',
-          badge: 'Spa Pedikür'
-        },
-        {
-          id: 9,
-          title: 'Kahve Tonları & Leopar Nail Art',
-          subtitle: 'Mat ve parlak dokuların buluştuğu özel leopar desenli tasarım.',
-          image: 'https://images.unsplash.com/photo-1604654894610-df63bc536371?w=800&auto=format&fit=crop&q=80',
-          badge: 'Leopar Art'
-        },
-        {
-          id: 10,
-          title: 'Altın Varaklı Mermer Efektli Tasarım',
-          subtitle: 'Çikolata kahve ve nude tonlar üzerinde ışıltılı altın hatlar.',
-          image: 'https://images.unsplash.com/photo-1632345031435-8777f6c9be8c?w=800&auto=format&fit=crop&q=80',
-          badge: 'Altın Varak Art'
-        }
+      const files = [
+        'WhatsApp Image 2026-11-11 at 13.04.38 (1).jpeg',
+        'WhatsApp Image 2026-11-11 at 13.04.38 (3).jpeg',
+        'WhatsApp Image 2026-11-11 at 13.04.38 (4).jpeg',
+        'WhatsApp Image 2026-11-11 at 13.04.38 (5).jpeg',
+        'WhatsApp Image 2026-11-11 at 13.04.38 (6).jpeg',
+        'WhatsApp Image 2026-11-11 at 13.06.27.jpeg',
+        'WhatsApp Image 2026-11-11 at 13.06.28.jpeg',
+        'WhatsApp Image 2026-11-11 at 13.06.28 (1).jpeg',
+        'WhatsApp Image 2026-11-11 at 13.06.28 (2).jpeg',
+        'WhatsApp Image 2026-12-15 at 12.31.57.jpeg',
+        'WhatsApp Image 2026-12-15 at 12.31.57 (1).jpeg',
       ];
+      return files.map((file, index) => ({
+        id: index + 1,
+        title: `Protez Tırnak & Nail Art ${index + 1}`,
+        subtitle: 'C & R Studio protez tırnak, kalıcı oje ve nail art çalışması.',
+        image: img('tirnak.jpg', file),
+        badge: 'Nail Art',
+      }));
     } else {
-      return [
-        {
-          id: 1,
-          title: 'Kusursuz Gelin Makyajı & Taç Tasarımı',
-          subtitle: 'Özel gününüz için pürüzsüz ten bitişi, buğulu gözler ve zarif dudak tonları.',
-          image: 'https://images.unsplash.com/photo-1512496015851-a90fb38ba796?w=800&auto=format&fit=crop&q=80',
-          badge: 'Gelin Makyajı'
-        },
-        {
-          id: 2,
-          title: 'Işıltılı Gece Makyajı & Eyeliner',
-          subtitle: 'Yüz hatlarını ön plana çıkaran kontür uygulaması ve derin bakışlar.',
-          image: 'https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?w=800&auto=format&fit=crop&q=80',
-          badge: 'Gece Makyajı'
-        },
-        {
-          id: 3,
-          title: 'Profesyonel Far Paleti & Renk Uyumu',
-          subtitle: 'Ten renginize en uygun tonlarla yapılan profesyonel renk geçişleri.',
-          image: 'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=800&auto=format&fit=crop&q=80',
-          badge: 'Palet & Fırça'
-        },
-        {
-          id: 4,
-          title: 'Hassas Ten Bazı & Allık Uygulaması',
-          subtitle: 'Doğal ışıltı veren highlighter ve sağlıklı yanak tonları.',
-          image: 'https://images.unsplash.com/photo-1560869713-7d0a29430803?w=800&auto=format&fit=crop&q=80',
-          badge: 'Ten Uygulaması'
-        },
-        {
-          id: 5,
-          title: 'Detaylı Göz Çevresi ve Kaş Tasarımı',
-          subtitle: 'Yüzünüze karakter katan titiz kaş şekillendirme ve far detayları.',
-          image: 'https://images.unsplash.com/photo-1527799820374-dcf8d9d4a388?w=800&auto=format&fit=crop&q=80',
-          badge: 'Göz & Kaş'
-        },
-        {
-          id: 6,
-          title: 'Saç Aksesuarlı Özel Davet Makyajı',
-          subtitle: 'Kutlamalar ve özel davetler için zarafet odaklı tam profesyonel set.',
-          image: 'https://images.unsplash.com/photo-1519699047748-de8e457a634e?w=800&auto=format&fit=crop&q=80',
-          badge: 'Davet Makyajı'
-        }
+      const files = [
+        'WhatsApp Image 2026-11-11 at 13.08.51.jpeg',
+        'WhatsApp Image 2026-11-11 at 13.08.51 (1).jpeg',
+        'WhatsApp Image 2026-11-11 at 13.08.51 (2).jpeg',
+        'WhatsApp Image 2026-11-11 at 13.08.52.jpeg',
+        'WhatsApp Image 2026-11-11 at 13.08.52 (1).jpeg',
+        'WhatsApp Image 2026-11-11 at 13.20.58.jpeg',
+        'WhatsApp Image 2026-11-11 at 13.31.41.jpeg',
+        'WhatsApp Image 2026-11-11 at 13.31.42.jpeg',
+        'WhatsApp Image 2026-11-11 at 13.31.42 (1).jpeg',
+        'WhatsApp Image 2026-11-11 at 13.31.42 (4).jpeg',
       ];
+      return files.map((file, index) => ({
+        id: index + 1,
+        title: `Profesyonel Makyaj ${index + 1}`,
+        subtitle: 'C & R Studio gelin, davet ve profesyonel makyaj çalışması.',
+        image: img('makyaj.jpg', file),
+        badge: 'Makyaj Stüdyosu',
+      }));
     }
   }
 

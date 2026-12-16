@@ -1,20 +1,23 @@
 'use client';
 
 import { useState, Suspense } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { login, signup } from './action';
-import { Lock, Mail, ArrowLeft, Sparkles, AlertCircle } from 'lucide-react';
+import { Lock, Mail, ArrowLeft, Sparkles, AlertCircle, CheckCircle2 } from 'lucide-react';
+import { authErrorText } from '@/app/components/auth/authUi';
 
 function LoginForm() {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const errorMessage = searchParams.get('error');
+  const statusMessage = searchParams.get('message');
 
   const [isLoginMode, setIsLoginMode] = useState(true);
   const [isNavigatingHome, setIsNavigatingHome] = useState(false);
 
   const handleBackToHome = () => {
     setIsNavigatingHome(true);
-    window.location.href = '/';
+    router.push('/');
   };
 
   return (
@@ -42,11 +45,18 @@ function LoginForm() {
         </p>
       </div>
 
-      {/* Hata Mesajı Alanı */}
+      {/* Hata ve Bilgi Mesajı Alanı */}
       {errorMessage && (
         <div className="bg-red-500/10 border border-red-500/30 text-red-400 p-4 rounded-2xl flex items-center gap-3 text-xs">
           <AlertCircle className="w-5 h-5 shrink-0" />
-          <span>{decodeURIComponent(errorMessage)}</span>
+          <span>{authErrorText({ message: errorMessage })}</span>
+        </div>
+      )}
+
+      {statusMessage === 'confirm-email' && (
+        <div className="bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 p-4 rounded-2xl flex items-center gap-3 text-xs">
+          <CheckCircle2 className="w-5 h-5 shrink-0" />
+          <span>Kaydınız alındı! E-posta adresinize gönderilen bağlantıya tıklayarak hesabınızı onaylayın, ardından giriş yapın.</span>
         </div>
       )}
 

@@ -87,6 +87,8 @@ export function authErrorText(error) {
   if (/email not confirmed/i.test(msg)) return 'E-posta adresiniz henüz onaylanmamış. Gelen kutunuzdaki onay bağlantısına tıklayın.';
   if (/already registered|already exists/i.test(msg)) return 'Bu e-posta adresiyle zaten bir hesap var. Giriş yapmayı deneyin.';
   if (/password should be at least/i.test(msg)) return 'Şifre en az 6 karakter olmalı.';
+  const waitMatch = msg.match(/only request this after (\d+) seconds?/i);
+  if (waitMatch) return `Güvenlik amacıyla bu işlemi ${waitMatch[1]} saniye sonra tekrar deneyebilirsiniz.`;
   if (/rate limit|too many/i.test(msg)) return 'Çok fazla deneme yapıldı. Lütfen biraz sonra tekrar deneyin.';
   return msg || 'Beklenmeyen bir hata oluştu.';
 }

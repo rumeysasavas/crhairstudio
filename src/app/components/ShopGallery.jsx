@@ -15,7 +15,7 @@ export default function ShopGallery() {
       category: 'hair',
       title: 'Saç Bakım & Renklendirme',
       subtitle: 'Ombre, Sombre, Keratin Bakım ve Lüks Dönüşüm Stüdyosu',
-      image: 'https://images.unsplash.com/photo-1562322140-8baeececf3df?w=800&auto=format&fit=crop&q=80',
+      image: '/services/sac.jpg/WhatsApp%20Image%202026-11-11%20at%2013.04.38.jpeg',
       badge: 'Saç Stüdyosu (Eski / Yeni)'
     },
     {
@@ -23,7 +23,7 @@ export default function ShopGallery() {
       category: 'nail',
       title: 'Protez Tırnak & Nail Art',
       subtitle: 'Minimalist Badem Tırnak, Kalıcı Oje ve Özel Tasarımlar',
-      image: 'https://images.unsplash.com/photo-1604654894610-df63bc536371?w=800&auto=format&fit=crop&q=80',
+      image: '/services/tirnak.jpg/WhatsApp%20Image%202026-11-11%20at%2013.04.38%20(1).jpeg',
       badge: 'Nail Art Stüdyosu'
     },
     {
@@ -31,7 +31,7 @@ export default function ShopGallery() {
       category: 'makeup',
       title: 'Profesyonel Makyaj',
       subtitle: 'Göz Makyajı, Pürüzsüz Ten ve Özel Gün Tasarımları',
-      image: 'https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?w=800&auto=format&fit=crop&q=80',
+      image: '/services/makyaj.jpg/WhatsApp%20Image%202026-11-11%20at%2013.08.51.jpeg',
       badge: 'Makyaj Stüdyosu'
     }
   ];
